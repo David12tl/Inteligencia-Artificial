@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia de la Inteligencia Artificial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05060f;
+    --surface: #0d0f1e;
+    --card: #111428;
+    --border: #1e2240;
+    --accent1: #4f8cff;
+    --accent2: #a259ff;
+    --accent3: #00e5c0;
+    --accent4: #ff6b6b;
+    --accent5: #ffd166;
+    --text: #e8eaf6;
+    --muted: #7a82b8;
+    --glow1: rgba(79,140,255,0.18);
+    --glow2: rgba(162,89,255,0.18);
+    --glow3: rgba(0,229,192,0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent1);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent2);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: left 0.18s ease, top 0.18s ease, transform 0.3s;
+    mix-blend-mode: screen;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,140,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,140,255,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+
+  @keyframes gridDrift {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--glow1); top: -100px; left: -100px; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: var(--glow2); bottom: -100px; right: -80px; animation-delay: -3s; }
+  .orb3 { width: 300px; height: 300px; background: var(--glow3); top: 40%; left: 40%; animation-delay: -5s; }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 25px) scale(0.97); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(79,140,255,0.12);
+    border: 1px solid rgba(79,140,255,0.3);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent1);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge .dot { width: 6px; height: 6px; background: var(--accent3); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .hero-title {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.8s 0.1s ease both;
+    position: relative;
+  }
+
+  .hero-title .line1 { display: block; color: var(--text); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.15em;
+  }
+
+  .hero-subtitle {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+    font-weight: 400;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 3rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.6s ease both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--accent1), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.4; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.1); } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MAIN CONTENT */
+  main { position: relative; z-index: 1; }
+
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent3);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent3);
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .section-title em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    color: var(--accent2);
+    font-weight: 400;
+  }
+
+  /* INTRO CARD */
+  .intro-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    margin-top: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .intro-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+  }
+
+  .intro-card p {
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: #c5c9e8;
+    margin-bottom: 1.2rem;
+  }
+  .intro-card p:last-child { margin-bottom: 0; }
+
+  .highlight {
+    color: var(--accent3);
+    font-weight: 600;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    margin-top: 4rem;
+  }
+
+  .timeline-spine {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent1), var(--accent2), var(--accent3), var(--accent4), var(--accent5));
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    margin-bottom: 4rem;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateY(0); }
+
+  .timeline-item:nth-child(odd) .tl-card { grid-column: 1; grid-row: 1; justify-self: end; }
+  .timeline-item:nth-child(odd) .tl-dot  { grid-column: 2; grid-row: 1; }
+  .timeline-item:nth-child(odd) .tl-empty { grid-column: 3; grid-row: 1; }
+
+  .timeline-item:nth-child(even) .tl-empty { grid-column: 1; grid-row: 1; }
+  .timeline-item:nth-child(even) .tl-dot   { grid-column: 2; grid-row: 1; }
+  .timeline-item:nth-child(even) .tl-card  { grid-column: 3; grid-row: 1; justify-self: start; }
+
+  .tl-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .tl-dot-inner {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 2px currentColor, 0 0 20px currentColor;
+    animation: dotPulse 3s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 0 2px currentColor, 0 0 14px currentColor; }
+    50% { box-shadow: 0 0 0 4px currentColor, 0 0 28px currentColor; }
+  }
+
+  .tl-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .tl-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .tl-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent);
+    pointer-events: none;
+  }
+
+  .tl-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .tl-event-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .tl-text {
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: #9099c8;
+  }
+
+  .tl-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  /* ERA DIVIDERS */
+  .era-divider {
+    text-align: center;
+    margin: 5rem 0 2rem;
+    position: relative;
+  }
+
+  .era-divider::before, .era-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 30%;
+    height: 1px;
+    background: var(--border);
+  }
+  .era-divider::before { left: 0; }
+  .era-divider::after { right: 0; }
+
+  .era-label {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* DEEP DIVE SECTIONS */
+  .deep-dive {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 2rem 0;
+    padding: 5rem 2rem;
+  }
+
+  .deep-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    margin-top: 3rem;
+  }
+
+  .two-col.reverse { direction: rtl; }
+  .two-col.reverse > * { direction: ltr; }
+
+  .col-visual {
+    position: relative;
+  }
+
+  .visual-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .visual-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 70% 30%, rgba(79,140,255,0.1), transparent 60%);
+    pointer-events: none;
+  }
+
+  .turing-test-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tt-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    animation: ttSlide 4s ease-in-out infinite;
+  }
+  .tt-row:nth-child(2) { animation-delay: 1.3s; }
+  .tt-row:nth-child(3) { animation-delay: 2.6s; }
+
+  @keyframes ttSlide {
+    0%, 80%, 100% { opacity: 0.4; transform: translateX(0); }
+    20%, 60% { opacity: 1; transform: translateX(4px); }
+  }
+
+  .tt-bubble {
+    background: rgba(79,140,255,0.12);
+    border: 1px solid rgba(79,140,255,0.25);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    color: #b0b8e8;
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .tt-bubble.machine {
+    background: rgba(162,89,255,0.12);
+    border-color: rgba(162,89,255,0.25);
+  }
+
+  .tt-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .tt-tag.human { background: rgba(0,229,192,0.15); color: var(--accent3); }
+  .tt-tag.machine { background: rgba(162,89,255,0.15); color: var(--accent2); }
+
+  .col-text h3 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .col-text p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #9099c8;
+    margin-bottom: 1rem;
+  }
+
+  .col-text .quote-block {
+    border-left: 3px solid var(--accent2);
+    padding-left: 1.2rem;
+    margin: 1.5rem 0;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: #c0c8e8;
+    line-height: 1.6;
+  }
+
+  /* INFO PILLS */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1.2rem;
+  }
+
+  .pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+
+  /* NEURAL NET VISUAL */
+  .neural-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1rem;
+  }
+
+  .nn-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .nn-node {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid;
+    animation: nnPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes nnPulse {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  .nn-connections {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0.35;
+  }
+
+  .nn-line {
+    width: 50px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    animation: nnFlow 2s ease-in-out infinite;
+  }
+
+  @keyframes nnFlow {
+    0%, 100% { opacity: 0.3; transform: scaleX(0.9); }
+    50% { opacity: 1; transform: scaleX(1); }
+  }
+
+  .nn-layer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.5rem;
+  }
+
+  /* MILESTONES GRID */
+  .milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .milestone-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s;
+  }
+  .milestone-card.visible { opacity: 1; transform: translateY(0); }
+  .milestone-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.3); transform: translateY(-4px); }
+
+  .milestone-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .mc-icon { font-size: 2.2rem; margin-bottom: 1rem; display: block; }
+  .mc-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .mc-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .mc-desc { font-size: 0.87rem; color: #8090b8; line-height: 1.65; }
+
+  /* IMPACT SECTION */
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .impact-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .impact-card:nth-child(even) { transform: translateX(20px); }
+  .impact-card.visible { opacity: 1; transform: translateX(0); }
+
+  .impact-card h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .impact-card p { font-size: 0.9rem; color: #8090b8; line-height: 1.7; }
+
+  .impact-bar {
+    height: 3px;
+    border-radius: 3px;
+    margin-top: 1rem;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    transform-origin: left;
+    animation: barGrow 1.5s ease both;
+  }
+
+  @keyframes barGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* CONCLUSION */
+  .conclusion {
+    text-align: center;
+    padding: 6rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .conclusion::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,140,255,0.08), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .conclusion-inner { max-width: 700px; margin: 0 auto; position: relative; }
+  .conclusion h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+  }
+  .conclusion p { font-size: 1.05rem; color: #9099c8; line-height: 1.8; margin-bottom: 1rem; }
+
+  .conclusion-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2rem;
+    background: rgba(79,140,255,0.1);
+    border: 1px solid rgba(79,140,255,0.25);
+    border-radius: 100px;
+    padding: 10px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent1);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    letter-spacing: 0.06em;
+  }
+
+  /* SCROLL PROGRESS */
+  .scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+    z-index: 100;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.1s linear;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 1.5rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    background: rgba(13,15,30,0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 24px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--accent1); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .timeline-spine { display: none; }
+    .timeline-item { display: block; }
+    .tl-dot { display: none; }
+    .tl-card { max-width: 100%; }
+    .two-col, .milestones-grid, .impact-grid { grid-template-columns: 1fr; }
+    .two-col.reverse { direction: ltr; }
+    nav { display: none; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="trail"></div>
+<div class="scroll-progress" id="progress"></div>
+
+<nav>
+  <a href="#intro">Intro</a>
+  <a href="#timeline">Línea de Tiempo</a>
+  <a href="#turing">Test de Turing</a>
+  <a href="#deep-learning">Deep Learning</a>
+  <a href="#impacto">Impacto</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Investigación Histórica · Ejercicio 1
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line1">Historia de la</span>
+    <span class="line2">Inteligencia Artificial</span>
+  </h1>
+
+  <p class="hero-subtitle">
+    Desde los sueños filosóficos de las máquinas pensantes hasta los modelos de lenguaje del siglo XXI — un viaje por los hitos que redefinieron la humanidad.
+  </p>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">70+</div>
+      <div class="stat-label">Años de historia</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Posibilidades</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2024</div>
+      <div class="stat-label">Era del AGI</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Explorar</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<main>
+<section class="section" id="intro">
+  <div class="section-label">Introducción</div>
+  <h2 class="section-title">¿Qué es la <em>Inteligencia Artificial</em>?</h2>
+
+  <div class="intro-card">
+    <p>
+      La <span class="highlight">Inteligencia Artificial (IA)</span> es la rama de la informática que busca crear sistemas capaces de realizar tareas que normalmente requieren inteligencia humana: razonar, aprender, percibir el entorno y tomar decisiones. Aunque hoy parece omnipresente, su historia comenzó décadas antes de que existieran las computadoras modernas.
+    </p>
+    <p>
+      Desde las especulaciones filosóficas de los griegos sobre autómatas, pasando por los sueños matemáticos de Ada Lovelace y Charles Babbage en el siglo XIX, hasta los sistemas de aprendizaje profundo que en 2024 generan texto, imágenes y código indistinguible del humano, la IA ha seguido un camino marcado por <span class="highlight">épocas de euforia y períodos de "inviernos"</span> donde el financiamiento y el optimismo se desvanecieron.
+    </p>
+    <p>
+      Este informe recorre los hitos más importantes: el nacimiento formal de la disciplina, las primeras máquinas programadas para "pensar", las revoluciones del aprendizaje automático y profundo, y las implicaciones éticas, sociales y económicas que hoy nos obligan a replantear qué significa ser humano en un mundo de máquinas inteligentes.
+    </p>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="section" id="timeline">
+  <div class="section-label">Cronología</div>
+  <h2 class="section-title">Los hitos que <em>cambiaron todo</em></h2>
+
+  <div class="era-divider"><span class="era-label">Era Fundacional · 1940–1960</span></div>
+
+  <div class="timeline" id="tl">
+    <div class="timeline-spine"></div>
+
+    <!-- Item 1 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">🧮</span>
+        <div class="tl-year" style="color: var(--accent1);">1943</div>
+        <div class="tl-event-title">Neuronas Artificiales de McCulloch &amp; Pitts</div>
+        <div class="tl-text">Warren McCulloch y Walter Pitts publican "A Logical Calculus of the Ideas Immanent in Nervous Activity", el primer modelo matemático de una neurona artificial. Establecen que las redes de neuronas pueden computar cualquier función lógica, sentando la base teórica de las redes neuronales.</div>
+        <div class="pill-row">
+          <span class="pill">Neurociencia computacional</span>
+          <span class="pill">Modelo matemático</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent1); color: var(--accent1);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <!-- Item 2 -->
+    <div class="timeline-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent2); color: var(--accent2);"></div></div>
+      <div class="tl-card">
+        <span class="tl-icon">🤔</span>
+        <div class="tl-year" style="color: var(--accent2);">1950</div>
+        <div class="tl-event-title">Test de Turing — "Computing Machinery and Intelligence"</div>
+        <div class="tl-text">Alan Turing publica su artículo seminal proponiendo el "Juego de Imitación". En lugar de preguntar "¿pueden pensar las máquinas?", propone una prueba operacional: si un evaluador humano no puede distinguir a una máquina de un humano en una conversación escrita, la máquina puede considerarse inteligente. Un estándar que sigue debatiéndose hoy.</div>
+        <div class="pill-row">
+          <span class="pill">Alan Turing</span>
+          <span class="pill">Filosofía de la mente</span>
+          <span class="pill">Juego de imitación</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 3 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">🏕️</span>
+        <div class="tl-year" style="color: var(--accent3);">1956</div>
+        <div class="tl-event-title">Conferencia de Dartmouth — Nace la IA</div>
+        <div class="tl-text">John McCarthy, Marvin Minsky, Claude Shannon y otros reúnen a los mejores científicos en el Dartmouth College durante 6 semanas. McCarthy acuña el término "Inteligencia Artificial" y el campo nace formalmente. El optimismo era desbordante: se pensaba que en 20 años las máquinas superarían la inteligencia humana.</div>
+        <div class="pill-row">
+          <span class="pill">John McCarthy</span>
+          <span class="pill">Marvin Minsky</span>
+          <span class="pill">Fundación del campo</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent3); color: var(--accent3);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <div class="era-divider"><span class="era-label">Primeros Programas · 1957–1979</span></div>
+
+    <!-- Item 4 -->
+    <div class="timeline-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent4); color: var(--accent4);"></div></div>
+      <div class="tl-card">
+        <span class="tl-icon">🔬</span>
+        <div class="tl-year" style="color: var(--accent4);">1957</div>
+        <div class="tl-event-title">Perceptrón de Frank Rosenblatt</div>
+        <div class="tl-text">Frank Rosenblatt presenta el Perceptrón, el primer algoritmo de aprendizaje automático implementado en hardware (Mark I). Podía aprender a reconocer patrones simples ajustando pesos sinápticos. Aunque el New York Times lo llamó "el embrión de una computadora que la Marina espera que pueda caminar, hablar y ver", sus limitaciones serían expuestas más tarde por Minsky y Papert.</div>
+        <div class="pill-row">
+          <span class="pill">Primer algoritmo de aprendizaje</span>
+          <span class="pill">Clasificación binaria</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 5 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">🗣️</span>
+        <div class="tl-year" style="color: var(--accent5);">1966</div>
+        <div class="tl-event-title">ELIZA — El primer chatbot</div>
+        <div class="tl-text">Joseph Weizenbaum del MIT crea ELIZA, un programa que simula a un psicoterapeuta de la escuela de Carl Rogers. Usando patrones simples de reconocimiento, refleja las frases del usuario en forma de preguntas. Para sorpresa de Weizenbaum, la gente se encariñó profundamente con el programa, revelando por primera vez la tendencia humana a antropomorfizar las máquinas.</div>
+        <div class="pill-row">
+          <span class="pill">Procesamiento de lenguaje natural</span>
+          <span class="pill">Primer chatbot</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent5); color: var(--accent5);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <!-- Item 6 -->
+    <div class="timeline-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent1); color: var(--accent1);"></div></div>
+      <div class="tl-card">
+        <span class="tl-icon">🧊</span>
+        <div class="tl-year" style="color: var(--accent1);">1969–1979</div>
+        <div class="tl-event-title">Primer Invierno de la IA</div>
+        <div class="tl-text">El libro "Perceptrons" de Minsky y Papert (1969) demuestra las limitaciones matemáticas del perceptrón. El entusiasmo se desploma. El informe Lighthill en Gran Bretaña (1973) concluye que la IA no ha cumplido sus promesas. Los fondos gubernamentales se recortan drásticamente. La IA entra en su primer período de oscuridad, conocido como el "Invierno de la IA".</div>
+        <div class="pill-row">
+          <span class="pill">Crisis de financiamiento</span>
+          <span class="pill">Expectativas incumplidas</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="era-divider"><span class="era-label">Sistemas Expertos &amp; Renacimiento · 1980–2000</span></div>
+
+    <!-- Item 7 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">🧠</span>
+        <div class="tl-year" style="color: var(--accent2);">1986</div>
+        <div class="tl-event-title">Retropropagación — Las redes neuronales vuelven</div>
+        <div class="tl-text">Rumelhart, Hinton y Williams (re)descubren y popularizan el algoritmo de retropropagación del error (backpropagation). Esto permite entrenar redes neuronales multicapa eficientemente, resucitando el campo. Geoffrey Hinton se convierte en figura central de lo que más tarde se llamará el "renacimiento del conexionismo".</div>
+        <div class="pill-row">
+          <span class="pill">Geoffrey Hinton</span>
+          <span class="pill">Redes multicapa</span>
+          <span class="pill">Gradiente descendente</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent2); color: var(--accent2);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <!-- Item 8 -->
+    <div class="timeline-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent3); color: var(--accent3);"></div></div>
+      <div class="tl-card">
+        <span class="tl-icon">♟️</span>
+        <div class="tl-year" style="color: var(--accent3);">1997</div>
+        <div class="tl-event-title">Deep Blue derrota a Kasparov</div>
+        <div class="tl-text">IBM's Deep Blue vence al campeón mundial de ajedrez Garry Kasparov en una partida de seis juegos. Es el primer momento en que una computadora supera al mejor humano en un juego de estrategia complejo en condiciones de competición estándar. El evento sacude al mundo y dispara el debate sobre los límites de la inteligencia artificial.</div>
+        <div class="pill-row">
+          <span class="pill">IBM Deep Blue</span>
+          <span class="pill">Búsqueda heurística</span>
+          <span class="pill">Kasparov</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="era-divider"><span class="era-label">Era del Aprendizaje Profundo · 2006–presente</span></div>
+
+    <!-- Item 9 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">📊</span>
+        <div class="tl-year" style="color: var(--accent4);">2006</div>
+        <div class="tl-event-title">Hinton y el Deep Learning moderno</div>
+        <div class="tl-text">Geoffrey Hinton y Ruslan Salakhutdinov publican "Reducing the Dimensionality of Data with Neural Networks" en Science, mostrando que las redes neuronales profundas pueden pre-entrenarse efectivamente. Este artículo inaugura la era moderna del deep learning y da inicio a una carrera tecnológica sin precedentes.</div>
+        <div class="pill-row">
+          <span class="pill">Aprendizaje no supervisado</span>
+          <span class="pill">Preentrenamiento</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent4); color: var(--accent4);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <!-- Item 10 -->
+    <div class="timeline-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent5); color: var(--accent5);"></div></div>
+      <div class="tl-card">
+        <span class="tl-icon">👁️</span>
+        <div class="tl-year" style="color: var(--accent5);">2012</div>
+        <div class="tl-event-title">AlexNet y la Revolución ImageNet</div>
+        <div class="tl-text">Alex Krizhevsky, Ilya Sutskever y Geoffrey Hinton presentan AlexNet en la competencia ImageNet, reduciendo el error de clasificación de imágenes de 26% a 15.3% — una mejora que dobla la de todos los competidores. Las GPUs se convierten en el motor del deep learning. Este momento marca el inicio de la "revolución de la IA" contemporánea.</div>
+        <div class="pill-row">
+          <span class="pill">Redes Convolucionales</span>
+          <span class="pill">GPU Computing</span>
+          <span class="pill">Visión computacional</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 11 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">🎮</span>
+        <div class="tl-year" style="color: var(--accent1);">2016</div>
+        <div class="tl-event-title">AlphaGo derrota a Lee Sedol</div>
+        <div class="tl-text">DeepMind's AlphaGo vence 4-1 al campeón mundial de Go, Lee Sedol. A diferencia del ajedrez, el Go tiene más posiciones posibles que átomos en el universo visible. AlphaGo combina redes neuronales convolucionales con aprendizaje por refuerzo. El movimiento 37 de la segunda partida —calificado como "el movimiento que ningún humano habría hecho"— se convierte en símbolo del nuevo paradigma.</div>
+        <div class="pill-row">
+          <span class="pill">DeepMind</span>
+          <span class="pill">Aprendizaje por refuerzo</span>
+          <span class="pill">Monte Carlo Tree Search</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent1); color: var(--accent1);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <!-- Item 12 -->
+    <div class="timeline-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent2); color: var(--accent2);"></div></div>
+      <div class="tl-card">
+        <span class="tl-icon">⚡</span>
+        <div class="tl-year" style="color: var(--accent2);">2017</div>
+        <div class="tl-event-title">"Attention Is All You Need" — Transformers</div>
+        <div class="tl-text">Vaswani et al. de Google publican el paper que introduce la arquitectura Transformer. El mecanismo de "atención" permite a los modelos procesar secuencias de texto en paralelo y capturar dependencias a larga distancia. Esta arquitectura es la base de BERT, GPT, Claude, LLaMA y prácticamente todos los modelos de lenguaje actuales. Un artículo que rediseñó la IA.</div>
+        <div class="pill-row">
+          <span class="pill">Mecanismo de atención</span>
+          <span class="pill">Arquitectura base de la IA moderna</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 13 -->
+    <div class="timeline-item">
+      <div class="tl-card">
+        <span class="tl-icon">🚀</span>
+        <div class="tl-year" style="color: var(--accent3);">2022–2024</div>
+        <div class="tl-event-title">ChatGPT, Claude &amp; la Era Generativa</div>
+        <div class="tl-text">OpenAI lanza ChatGPT en noviembre de 2022; alcanza 100 millones de usuarios en 2 meses. Anthropic lanza Claude, Google lanza Gemini. Los modelos de difusión generan imágenes fotorrealistas. La IA generativa penetra en la medicina, el derecho, la educación y el arte. El debate sobre IA General (AGI) y los riesgos existenciales llega a los parlamentos y la ONU.</div>
+        <div class="pill-row">
+          <span class="pill">LLMs</span>
+          <span class="pill">IA generativa</span>
+          <span class="pill">100M usuarios</span>
+        </div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background: var(--accent3); color: var(--accent3);"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TEST DE TURING -->
+<section class="deep-dive" id="turing">
+  <div class="deep-inner">
+    <div class="section-label">Hito Fundamental</div>
+    <h2 class="section-title">El Test de <em>Turing</em></h2>
+
+    <div class="two-col">
+      <div class="col-visual">
+        <div class="visual-card">
+          <div class="turing-test-visual">
+            <div style="text-align:center; margin-bottom:1rem;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;">Juego de Imitación · 1950</span>
+            </div>
+            <div class="tt-row">
+              <span class="tt-tag human">Humano</span>
+              <div class="tt-bubble">¿Cuál es tu poema favorito?</div>
+            </div>
+            <div class="tt-row">
+              <span class="tt-tag machine">Máquina</span>
+              <div class="tt-bubble machine">Me gustan los sonetos de Shakespeare, especialmente el 18...</div>
+            </div>
+            <div class="tt-row">
+              <span class="tt-tag human">Juez</span>
+              <div class="tt-bubble">¿Esto lo escribió un humano o una máquina?</div>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.8rem;">Resultado histórico</div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <div style="flex:1; height:6px; background:linear-gradient(90deg, var(--accent3) 70%, var(--accent4) 30%); border-radius:6px;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:0.4rem; font-size:0.72rem; font-family:'JetBrains Mono',monospace; color:var(--muted);">
+              <span>30% jueces engañados (hoy)</span>
+              <span>GPT-4 ~50%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-text">
+        <h3>La pregunta que <span style="color:var(--accent2)">redefinió</span> la inteligencia</h3>
+        <p>En 1950, Alan Turing —matemático, criptógrafo y padre de la computación— publicó un artículo que comenzaba con la frase: <em>"I propose to consider the question, 'Can machines think?'"</em></p>
+        <div class="quote-block">
+          "¿Podrían las máquinas algún día superar al humano en todas las tareas cognitivas? Esta es la pregunta que define nuestro tiempo."
+        </div>
+        <p>Turing propuso que en lugar de resolver el problema filosófico imposible de si las máquinas "realmente piensan", debemos usar un criterio conductual: si un sistema puede engañar a un evaluador humano suficientemente bien en una conversación de texto, es funcionalmente inteligente.</p>
+        <p>El test tiene críticos célebres — el filósofo John Searle con su argumento del "Cuarto Chino" argumenta que manipular símbolos no equivale a comprensión. Sin embargo, el Test de Turing sigue siendo la prueba de fuego cultural de la IA, y en 2022-2024 los modelos LLM comenzaron a superarlo sistemáticamente.</p>
+        <div class="pill-row">
+          <span class="pill">1950</span>
+          <span class="pill">Computación y Inteligencia</span>
+          <span class="pill">Criterio conductual</span>
+          <span class="pill">Cuarto Chino (Searle)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIMEROS PROGRAMAS -->
+<section class="section">
+  <div class="section-label">Primeros Pasos</div>
+  <h2 class="section-title">Los primeros <em>programas</em> de IA</h2>
+
+  <div class="milestones-grid" id="milestones">
+    <div class="milestone-card" style="--delay:0s">
+      <div class="milestone-card-top" style="background: linear-gradient(90deg, var(--accent1), var(--accent2));"></div>
+      <span class="mc-icon">🤖</span>
+      <div class="mc-year" style="color: var(--accent1);">1951</div>
+      <div class="mc-title">SNARC — Primera red neuronal artificial</div>
+      <div class="mc-desc">Marvin Minsky y Dean Edmonds construyen SNARC (Stochastic Neural Analog Reinforcement Calculator), la primera computadora que simula redes neuronales, usando 40 neuronas artificiales construidas con tubos de vacío y motores de avión.</div>
+    </div>
+
+    <div class="milestone-card" style="--delay:0.1s">
+      <span class="mc-icon">♟️</span>
+      <div class="mc-year" style="color: var(--accent2);">1951–1952</div>
+      <div class="mc-title">Programa de Ajedrez de Christopher Strachey</div>
+      <div class="mc-desc">Uno de los primeros programas de juego funcionales, escrito para el Manchester Mark 1. Junto al programa de damas de Arthur Samuel (1952), marca el inicio de los juegos de estrategia como banco de prueba para la IA.</div>
+    </div>
+
+    <div class="milestone-card" style="--delay:0.2s">
+      <span class="mc-icon">🔬</span>
+      <div class="mc-year" style="color: var(--accent3);">1955</div>
+      <div class="mc-title">Logic Theorist — Primer razonador automático</div>
+      <div class="mc-desc">Newell, Shaw y Simon crean el Logic Theorist, capaz de demostrar 38 de los 52 teoremas de Principia Mathematica de Russell y Whitehead. Es considerado el primer programa de IA en sentido estricto.</div>
+    </div>
+
+    <div class="milestone-card" style="--delay:0.3s">
+      <span class="mc-icon">🧩</span>
+      <div class="mc-year" style="color: var(--accent4);">1959</div>
+      <div class="mc-title">General Problem Solver (GPS)</div>
+      <div class="mc-desc">Newell y Simon desarrollan GPS, un programa que intenta resolver problemas de manera general usando análisis de medios-fines. Inspira décadas de investigación en sistemas de razonamiento simbólico y sistemas expertos.</div>
+    </div>
+
+    <div class="milestone-card" style="--delay:0.4s">
+      <span class="mc-icon">💊</span>
+      <div class="mc-year" style="color: var(--accent5);">1972</div>
+      <div class="mc-title">MYCIN — Sistema Experto Médico</div>
+      <div class="mc-desc">Desarrollado en Stanford, MYCIN diagnostica enfermedades bacterianas e infecciones de la sangre con un 65% de precisión — superando en estudios a médicos especialistas humanos. Inaugura la era de los sistemas expertos en medicina.</div>
+    </div>
+
+    <div class="milestone-card" style="--delay:0.5s">
+      <span class="mc-icon">📝</span>
+      <div class="mc-year" style="color: var(--accent1);">1966–1973</div>
+      <div class="mc-title">SHRDLU — Comprensión del lenguaje</div>
+      <div class="mc-desc">Terry Winograd crea SHRDLU, un programa que comprende y ejecuta instrucciones en inglés sobre un mundo de bloques virtuales. Demuestra tanto el potencial como los límites fundamentales del procesamiento del lenguaje natural.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEEP LEARNING -->
+<section class="deep-dive" id="deep-learning">
+  <div class="deep-inner">
+    <div class="section-label">Revolución Moderna</div>
+    <h2 class="section-title">El Aprendizaje <em>Profundo</em></h2>
+
+    <div class="two-col reverse">
+      <div class="col-visual">
+        <div class="visual-card">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;">Red Neuronal Profunda</span>
+          </div>
+          <div class="neural-visual">
+            <div class="nn-layer">
+              <div class="nn-node" style="border-color:var(--accent1); animation-delay:0s;"></div>
+              <div class="nn-node" style="border-color:var(--accent1); animation-delay:0.3s;"></div>
+              <div class="nn-node" style="border-color:var(--accent1); animation-delay:0.6s;"></div>
+              <div class="nn-layer-label">Entrada</div>
+            </div>
+            <div class="nn-connections">
+              <div class="nn-line" style="animation-delay:0s;"></div>
+              <div class="nn-line" style="animation-delay:0.2s;"></div>
+              <div class="nn-line" style="animation-delay:0.4s;"></div>
+              <div class="nn-line" style="animation-delay:0.6s;"></div>
+            </div>
+            <div class="nn-layer">
+              <div class="nn-node" style="border-color:var(--accent2); animation-delay:0.1s;"></div>
+              <div class="nn-node" style="border-color:var(--accent2); animation-delay:0.4s;"></div>
+              <div class="nn-node" style="border-color:var(--accent2); animation-delay:0.7s;"></div>
+              <div class="nn-node" style="border-color:var(--accent2); animation-delay:1s;"></div>
+              <div class="nn-layer-label">Oculta ×N</div>
+            </div>
+            <div class="nn-connections">
+              <div class="nn-line" style="animation-delay:0.1s;"></div>
+              <div class="nn-line" style="animation-delay:0.3s;"></div>
+              <div class="nn-line" style="animation-delay:0.5s;"></div>
+              <div class="nn-line" style="animation-delay:0.7s;"></div>
+            </div>
+            <div class="nn-layer">
+              <div class="nn-node" style="border-color:var(--accent3); animation-delay:0.2s;"></div>
+              <div class="nn-node" style="border-color:var(--accent3); animation-delay:0.5s;"></div>
+              <div class="nn-node" style="border-color:var(--accent3); animation-delay:0.8s;"></div>
+              <div class="nn-layer-label">Salida</div>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-family:'JetBrains Mono',monospace; font-size:0.72rem;">
+              <div>
+                <div style="color:var(--muted); margin-bottom:0.3rem;">Parámetros GPT-4</div>
+                <div style="color:var(--accent1); font-weight:700;">~1.8 Billones</div>
+              </div>
+              <div>
+                <div style="color:var(--muted); margin-bottom:0.3rem;">Neuronas humanas</div>
+                <div style="color:var(--accent3); font-weight:700;">~86 Mil millones</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-text">
+        <h3>Cómo las máquinas <span style="color:var(--accent3)">aprendieron</span> a ver y hablar</h3>
+        <p>El aprendizaje profundo (deep learning) es un subcampo del aprendizaje automático que usa redes neuronales con múltiples capas ocultas para aprender representaciones jerárquicas de los datos. A diferencia de los sistemas de IA basados en reglas, el deep learning descubre automáticamente las características relevantes directamente de los datos crudos.</p>
+        <div class="quote-block">
+          "No programamos la inteligencia. Le damos datos suficientes y la inteligencia emerge." — Geoffrey Hinton
+        </div>
+        <p>Los avances del periodo 2012–2024 fueron posibles por tres factores convergentes: <strong style="color:var(--text)">datos masivos</strong> (internet), <strong style="color:var(--text)">hardware especializado</strong> (GPUs y TPUs) y <strong style="color:var(--text)">algoritmos mejorados</strong> (backpropagation, dropout, normalización por lotes, transformers).</p>
+        <p>La arquitectura Transformer (2017) permitió escalar los modelos de lenguaje a cientos de miles de millones de parámetros, produciendo sistemas que no solo procesan texto, sino que razonan, programan, componen música y generan imágenes fotorrealistas.</p>
+        <div class="pill-row">
+          <span class="pill">Hinton · LeCun · Bengio</span>
+          <span class="pill">Premio Turing 2018</span>
+          <span class="pill">Backpropagation</span>
+          <span class="pill">Transformers</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACTO -->
+<section class="section" id="impacto">
+  <div class="section-label">Implicaciones</div>
+  <h2 class="section-title">El impacto en la <em>sociedad</em></h2>
+
+  <div class="impact-grid" id="impact">
+    <div class="impact-card">
+      <h4>🏥 Medicina y Salud</h4>
+      <p>Los sistemas de IA diagnostican cáncer con precisión comparable a oncólogos experimentados. DeepMind's AlphaFold resolvió el problema del plegamiento de proteínas en 2020, un problema de 50 años considerado el "Santo Grial" de la biología computacional. Esto acelera el desarrollo de medicamentos de años a semanas.</p>
+      <div class="impact-bar" style="background:linear-gradient(90deg, var(--accent3), var(--accent1));"></div>
+    </div>
+
+    <div class="impact-card">
+      <h4>⚖️ Dilemas Éticos</h4>
+      <p>La IA amplifica sesgos existentes en datos de entrenamiento, generando discriminación en sistemas de crédito, contratación y justicia penal. Los deepfakes amenazan la integridad de la información. El desempleo tecnológico masivo preocupa a economistas. La privacidad enfrenta presiones sin precedentes por sistemas de vigilancia basados en IA.</p>
+      <div class="impact-bar" style="background:linear-gradient(90deg, var(--accent4), var(--accent2)); width:75%;"></div>
+    </div>
+
+    <div class="impact-card">
+      <h4>🌍 Economía Global</h4>
+      <p>McKinsey estima que la IA podría agregar $13 billones de dólares a la economía global para 2030. Sin embargo, la distribución de estos beneficios es profundamente desigual: concentrada en corporaciones tecnológicas de EE.UU. y China, con riesgos de automatización desproporcionados para trabajadores de ingresos medios y bajos.</p>
+      <div class="impact-bar" style="background:linear-gradient(90deg, var(--accent5), var(--accent3)); width:88%;"></div>
+    </div>
+
+    <div class="impact-card">
+      <h4>🎓 Educación y Creatividad</h4>
+      <p>Los modelos generativos desafían el concepto de autoría y creatividad humana. En educación, la IA puede personalizar el aprendizaje para cada estudiante. Al mismo tiempo, el plagio impulsado por IA cuestiona los modelos de evaluación tradicionales. Los sistemas educativos de todo el mundo luchan por adaptarse a esta nueva realidad.</p>
+      <div class="impact-bar" style="background:linear-gradient(90deg, var(--accent2), var(--accent4)); width:80%;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section class="conclusion">
+  <div class="conclusion-inner">
+    <div class="section-label" style="justify-content:center;">Reflexión Final</div>
+    <h2>Un campo que <em style="font-family:'Instrument Serif',serif; font-style:italic; color:var(--accent2)">nunca deja</em> de sorprendernos</h2>
+    <p>
+      La historia de la Inteligencia Artificial es la historia de la ambición humana por comprender su propia mente y replicarla en silicio. Desde el Test de Turing como pregunta filosófica, pasando por los primeros programas de ajedrez y los sistemas expertos médicos, hasta los transformers que hoy escriben poesía y descubren fármacos, la IA ha recorrido un camino de 70 años lleno de promesas rotas y revoluciones inesperadas.
+    </p>
+    <p>
+      Lo que está claro es que la IA no es solo tecnología: es un espejo en el que la humanidad contempla su propia naturaleza. Las preguntas de Turing —¿pueden pensar las máquinas?, ¿qué significa ser inteligente?— siguen siendo las preguntas más importantes del siglo XXI. Y cada avance nos acerca más a tener que responderlas, no solo en laboratorios, sino en tribunales, parlamentos y mesas familiares.
+    </p>
+    <div class="conclusion-badge">
+      <span style="color:var(--accent3);">⬡</span>
+      Informe elaborado con fines educativos · Historia de la IA · 2024
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  Ejercicio 1: Investigación Histórica sobre la IA &nbsp;·&nbsp; Fuentes: Stanford Encyclopedia of Philosophy, MIT CSAIL, IEEE History, Nature, Science
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('trail');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 6 + 'px';
+    cursor.style.top = e.clientY - 6 + 'px';
+    trail.style.left = e.clientX - 18 + 'px';
+    trail.style.top = e.clientY - 18 + 'px';
+  });
+
+  // Scroll progress
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const total = document.body.scrollHeight - window.innerHeight;
+    progress.style.transform = `scaleX(${window.scrollY / total})`;
+  });
+
+  // Intersection Observer for animations
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.timeline-item, .milestone-card, .impact-card').forEach(el => obs.observe(el));
+
+  // Milestone card accent colors
+  const colors = ['var(--accent1)', 'var(--accent2)', 'var(--accent3)', 'var(--accent4)', 'var(--accent5)', 'var(--accent1)'];
+  document.querySelectorAll('.milestone-card').forEach((card, i) => {
+    card.style.setProperty('--card-accent', colors[i % colors.length]);
+    const bar = document.createElement('div');
+    bar.style.cssText = `position:absolute;top:0;left:0;right:0;height:2px;background:${colors[i % colors.length]};`;
+    card.prepend(bar);
+  });
+
+  // Staggered milestone animation
+  document.querySelectorAll('.milestone-card').forEach((card, i) => {
+    card.style.transitionDelay = (i * 0.08) + 's';
+  });
+</script>
+</body>
+</html>
